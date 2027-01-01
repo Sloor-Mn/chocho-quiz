@@ -59,15 +59,15 @@ dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:m
 <script>
 {
 const R=6378137,merc=v=>R*Math.log(Math.tan(Math.PI/4+v*Math.PI/360)),wx=v=>R*(v-D.o[0])*Math.PI/180*D.k,wy=v=>-(merc(v)-D.my)*D.k;
-const $=i=>document.getElementById(i),cv=$('map'),cx=cv.getContext('2d'),CH=/[^一二三四五六七八九十・、](?:(?:[一二三四五六七八九十・、]+丁目)+(?:（[^）]*）)?|（(?:その|うち)[^）]*）)$/;
+const $=i=>document.getElementById(i),cv=$('map'),cx=cv.getContext('2d'),CH=/[^一二三四五六七八九十・、](?:(?:[一二三四五六七八九十・、]+丁目)+(?:（[^）]*）?)?|（(?:その|うち|[一二三四五六七八九十]+丁目)[^）]*）?)$/;
 let I=[],D=null,F=[],land={},mode='setup',V={x:0,y:0,s:1},q=null,W=0,H=0,pick=-1,saved=null,tm=0,seq=0,raf=0,anim=0,focus=-1,snap=null,snapV=null,busy=0,bt=0;
 const css=n=>{const e=document.createElement('i');e.style.color=`var(--${n})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c};
 let K={};const colors=()=>{for(const n of['sea','far','land','line','none','ok','ng','hit'])K[n]=css(n);draw()};
 const store={get(){try{return JSON.parse(localStorage.getItem('chocho-quiz'))||{}}catch{return{}}},set(){try{localStorage.setItem('chocho-quiz',JSON.stringify({pref:$('pref').value,city:$('city').value,count:$('count').value,base,hint:$('hint').checked,retry:$('retry').checked,merge:$('merge').checked}))}catch{}}};
-const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error(r.status);return r.json()};
+const get=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw Error(r.status);return r.json()};
 // 県ごとの .bin から、必要な市区町村の部分だけを読む(gzip)
 const whole={};
-async function part(p,c){const[a,n]=c?p.cities.find(x=>x[0]===c).slice(4):p.land,u=`${p.code}.bin`;let b;
+async function part(p,c){const[a,n]=c?p.cities.find(x=>x[0]===c).slice(4):p.land,u=`${p.code}.bin?v=${p.v}`;let b;
  if(!whole[u]){const r=await fetch(u,{headers:{Range:`bytes=${a}-${a+n-1}`}});if(!r.ok)throw Error(r.status);b=await r.arrayBuffer();if(r.status===200&&b.byteLength===p.size)whole[u]=b;else if(b.byteLength!==n){const q=await fetch(u);if(!q.ok)throw Error(q.status);whole[u]=await q.arrayBuffer()}}
  if(whole[u])b=whole[u].slice(a,a+n);return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).json()}
 // 背景: 地理院タイル
@@ -97,7 +97,7 @@ function build(){const g=$('merge').checked;F=[];
  D.ab=F.reduce((a,f)=>[Math.min(a[0],f.b[0]),Math.min(a[1],f.b[1]),Math.max(a[2],f.b[2]),Math.max(a[3],f.b[3])],D.mb);
  $('all').hidden=D.ab[2]-D.ab[0]<(t[2]-t[0])*1.05+2e3&&D.ab[3]-D.ab[1]<(t[3]-t[1])*1.05+2e3}
 const prefOf=()=>I.find(x=>x.code===$('pref').value);
-async function loadPref(p,l,s){const u=p.code+'.bin';if(!whole[u]){const r=await fetch(u);if(!r.ok)throw Error(r.status);whole[u]=await r.arrayBuffer()}
+async function loadPref(p,l,s){const u=`${p.code}.bin?v=${p.v}`;if(!whole[u]){const r=await fetch(u);if(!r.ok)throw Error(r.status);whole[u]=await r.arrayBuffer()}
  const cs=[];for(const c of p.cities){cs.push({name:c[1],n:c[2],d:await part(p,c[0])});if(s!==seq)return;$('load').textContent=`県全体を読み込み中… ${cs.length} / ${p.cities.length}`}
  // 地名が最も多い市区町村から、約25km以内でつながる範囲を最初に表示する
  const big=cs.reduce((a,b)=>b.n>a.n?b:a),m=[...big.d.main],g=.25;for(let ch=true;ch;){ch=false;for(const{d:{main:b}}of cs)if(b[0]<m[2]+g&&b[2]>m[0]-g&&b[1]<m[3]+g&&b[3]>m[1]-g){const n=[Math.min(m[0],b[0]),Math.min(m[1],b[1]),Math.max(m[2],b[2]),Math.max(m[3],b[3])];if(n.some((v,i)=>v!==m[i])){n.forEach((v,i)=>m[i]=v);ch=true}}}
