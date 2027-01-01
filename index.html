@@ -52,14 +52,14 @@ dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:m
 <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">出典・権利</h2>
 <h3>制作</h3><p>Sloor</p><h3>境界データと地名</h3><p>出典：政府統計の総合窓口（e-Stat）（<a href="https://www.e-stat.go.jp/">https://www.e-stat.go.jp/</a>）<br>「令和2年国勢調査 町丁・字等境界データ」（総務省統計局）を加工して作成。</p>
 <p>e-Statの<a href="https://www.e-stat.go.jp/terms-of-use">利用規約</a>と<a href="https://www.e-stat.go.jp/gis-terms">統計地理情報システム機能利用規約</a>に基づいて利用しています。</p>
-<h3>加工の内容</h3><ul><li>境界線を表示用に簡略化し、座標を約1m単位に丸めた</li><li>水面調査区を除外した</li><li>同じ市区町村内の同名の区域を1つにまとめた（設定により丁目も統合）</li><li>「○丁目」などをまとめる設定では、「（その三）」「（うち…）」の付く区域も町名に統合した</li><li>名称のない区域は出題せず、灰色で表示した</li></ul>
+<h3>加工の内容</h3><ul><li>境界線を表示用に簡略化し、座標を約1m単位に丸めた</li><li>水面調査区を除外した</li><li>同じ市区町村内の同名の区域を1つにまとめた（設定により丁目も統合）</li><li>「○丁目」などをまとめる設定では、「（その三）」「（うち…）」や、「八丁目南」のように方角の付く区域も町名に統合した</li><li>名称のない区域は出題せず、灰色で表示した</li></ul>
 <h3>背景地図</h3><p>出典：国土地理院「<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>」。利用には<a href="https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html">国土地理院コンテンツ利用規約</a>が適用されます。</p><ul><li>地形：色別標高図と陰影起伏図を重ねて表示。色別標高図の海域部は、海上保安庁海洋情報部の資料を使用して作成されています。</li><li>写真：全国最新写真（シームレス）。広域表示のデータソースは、Landsat8画像（GSI,TSIC,GEO Grid/AIST）、Landsat8画像（courtesy of the U.S. Geological Survey）、海底地形（GEBCO）です。</li></ul>
 <h3>ご注意</h3><p>統計調査用の境界のため、実際の町丁・字の境界や名称と一致しない場合があります。2020年時点のデータで、その後の変更は反映していません。土地の境界確認などには使えません。</p>
 <p>このツールはSloorが個人で作成した非公式のもので、総務省・統計局・国土地理院などの国の機関が作成・保証したものではありません。</p><button class="go" id="cl">閉じる</button></dialog>
 <script>
 {
 const R=6378137,merc=v=>R*Math.log(Math.tan(Math.PI/4+v*Math.PI/360)),wx=v=>R*(v-D.o[0])*Math.PI/180*D.k,wy=v=>-(merc(v)-D.my)*D.k;
-const $=i=>document.getElementById(i),cv=$('map'),cx=cv.getContext('2d'),CH=/[^一二三四五六七八九十・、](?:(?:[一二三四五六七八九十・、]+丁目)+(?:（[^）]*）?)?|（(?:その|うち|[一二三四五六七八九十]+丁目)[^）]*）?)$/;
+const $=i=>document.getElementById(i),cv=$('map'),cx=cv.getContext('2d'),CH=/[^一二三四五六七八九十・、，](?:(?:(?:[一二三四五六七八九十・、，]+|ニ)丁目)+(?:[東西南北]部?|（[^）]*）?)?|（(?:その|うち|[一二三四五六七八九十]+丁目)[^）]*）?)$/;
 let I=[],D=null,F=[],land={},mode='setup',V={x:0,y:0,s:1},q=null,W=0,H=0,pick=-1,saved=null,tm=0,seq=0,raf=0,anim=0,focus=-1,snap=null,snapV=null,busy=0,bt=0;
 const css=n=>{const e=document.createElement('i');e.style.color=`var(--${n})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c};
 let K={};const colors=()=>{for(const n of['sea','far','land','line','none','ok','ng','hit'])K[n]=css(n);draw()};
