@@ -18,3 +18,5 @@
 - `index.html`：本体
 - `index.json`：都道府県と市区町村の一覧
 - `40.bin` など：都道府県ごとの境界データ（番号は都道府県コード）
+- `og.png`：SNSで共有されたときの画像
+- `favicon.svg`、`favicon.ico`、`apple-touch-icon.png`：サイトのアイコン

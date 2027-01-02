@@ -3,6 +3,12 @@
 <title>町丁・字マップクイズ</title>
 <meta name="claude:search" content="日本の町丁・字の名前と位置を覚える地図クイズ。出題された地名を、地名の書かれていない白地図のポリゴンから選んで答える。市町村別または県全体から出題でき、問題数、再出題、丁目のまとめを設定できる。地図をタップして名前を確かめるモードもある。背景は白地図・地形・航空写真から選べる。地名当て、GeoGuessr学習、境界データクイズ。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="日本全国の町丁・字を地図で覚えるクイズ。47都道府県・約20万の地名から、市区町村別や県全体で出題できます。">
+<meta property="og:type" content="website"><meta property="og:site_name" content="町丁・字マップクイズ"><meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="町丁・字マップクイズ"><meta property="og:description" content="日本全国の町丁・字を地図で覚えるクイズ。47都道府県・約20万の地名から、市区町村別や県全体で出題できます。">
+<meta property="og:url" content="https://sloor-mn.github.io/chocho-quiz/"><meta property="og:image" content="https://sloor-mn.github.io/chocho-quiz/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="地図の中の1つの区域が黄色く示された、町丁・字マップクイズの画面">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <style>
 :root{color-scheme:light dark;--sea:light-dark(#1690a0,#06303a);--far:light-dark(#69bcc6,#124a56);--land:light-dark(#fff,#d3e4e6);--line:light-dark(#3c7f8a,#33626b);--none:light-dark(#c5dfe2,#7fa3a8);
@@ -35,13 +41,18 @@ label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}select{wi
 #big{font-size:52px;font-weight:900;line-height:1.05}#miss{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#miss button{font-size:15px;padding:4px 12px}
 dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(600px,calc(100% - 32px));max-height:85%;padding:22px}dialog::backdrop{background:#0008}dialog h2{font-size:24px;margin:0 0 10px}dialog h3{font-size:16px;margin:16px 0 2px}dialog a{color:inherit;overflow-wrap:anywhere}dialog ul{margin:0;padding-left:1.3em}
 @media(max-width:700px){#setup,#result{left:0;right:0;width:100%;top:auto;bottom:var(--cr,40px);max-height:68%;border-radius:14px 14px 0 0;padding:16px}h1{font-size:24px}#ask{top:8px;width:calc(100% - 16px);padding:8px 12px}#zoom{right:8px}#credit{padding:4px 10px}#base{left:8px;transform:none}.setup #zoom,.result #zoom{display:none}.setup #base,.result #base{top:8px;bottom:auto}#credit{font-size:10px;line-height:1.35;padding:3px 8px;min-height:32px;gap:6px}#credit button{font-size:11px;min-height:28px;padding:2px 8px;position:relative}#credit button::after{content:'';position:absolute;inset:-8px}}
+@media(min-width:701px){.setup #base,.result #base{left:auto;right:96px;transform:none}}
+/* 横持ち: 上のバーを2行に、出典を小さく */
+@media(max-height:600px) and (orientation:landscape){#ask{top:6px;width:min(680px,calc(100% - 24px));padding:6px 10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:0 10px;align-items:center}#ask .top,#fb{display:contents}
+#where{grid-area:1/1;margin:0;font-size:14px}#name{grid-area:1/2;font-size:22px}#where[hidden]+#name{grid-column:1/3}#prog{grid-area:2/1;font-size:12px}#msg{grid-area:2/2;font-size:13px;line-height:1.25}#skip,#next{grid-area:1/3/3/4}#ask #quit{grid-area:1/4/3/5;min-height:44px}#bar{grid-area:3/1/4/5;margin-top:4px;height:4px}
+#credit{font-size:10px;line-height:1.3;padding:2px 10px;min-height:28px}#credit button{font-size:11px;min-height:26px;padding:2px 8px;position:relative}#credit button::after{content:'';position:absolute;inset:-9px}#setup,#result{top:8px;max-height:calc(100% - var(--cr,40px) - 16px);padding:14px 16px}#zoom button{min-height:40px}}
 </style></head><body class="setup">
 <canvas id="map" role="img" aria-label="市町村の白地図。タップして答えます"></canvas>
 <section id="setup" class="card"><h1>町丁・字マップクイズ</h1><p class="sub">出題された地名を、白地図から選んで答えます。</p>
 <div class="two"><div><label class="f" for="pref">都道府県</label><select id="pref"></select></div><div><label class="f" for="count">問題数</label><select id="count"><option value="10">10問</option><option value="20">20問</option><option value="50">50問</option><option value="100">100問</option><option value="0">すべて</option></select></div></div>
 <label class="f" for="city">市区町村</label><select id="city"></select>
 <label class="sw"><span>間違えた地名を再出題<small>正解するまで、あとでもう一度出ます</small></span><input type="checkbox" id="retry" checked></label>
-<label class="sw"><span>「○丁目」などを町名でまとめる<small>曙一丁目・二丁目 → 曙</small></span><input type="checkbox" id="merge" checked></label>
+<label class="sw"><span>「○丁目」「○条」をまとめる<small>曙一丁目 → 曙、北一条西 → 北一〜二十条西</small></span><input type="checkbox" id="merge" checked></label>
 <label class="sw" id="hintw" hidden><span>市区町村名をヒントに出す<small>オフでは、県内の同じ地名はどれでも正解です</small></span><input type="checkbox" id="hint" checked></label>
 <div class="row"><button class="go" id="start">クイズを始める</button><button id="browse">地図で覚える</button></div><p class="sub" id="load" role="status" style="margin:8px 0 0"></p></section>
 <section id="ask" class="card" hidden><div class="top"><span id="prog"></span><button id="quit">やめる</button></div><div id="where" hidden></div><div id="name" aria-live="polite"></div><div id="bar"><i></i></div><div id="fb"><div id="msg" role="status"></div><button id="skip">わからない</button><button id="next" class="go" hidden>次へ</button></div></section>
@@ -52,14 +63,14 @@ dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:m
 <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">出典・権利</h2>
 <h3>制作</h3><p>Sloor</p><h3>境界データと地名</h3><p>出典：政府統計の総合窓口（e-Stat）（<a href="https://www.e-stat.go.jp/">https://www.e-stat.go.jp/</a>）<br>「令和2年国勢調査 町丁・字等境界データ」（総務省統計局）を加工して作成。</p>
 <p>e-Statの<a href="https://www.e-stat.go.jp/terms-of-use">利用規約</a>と<a href="https://www.e-stat.go.jp/gis-terms">統計地理情報システム機能利用規約</a>に基づいて利用しています。</p>
-<h3>加工の内容</h3><ul><li>境界線を表示用に簡略化し、座標を約1m単位に丸めた</li><li>水面調査区を除外した</li><li>同じ市区町村内の同名の区域を1つにまとめた（設定により丁目も統合）</li><li>「○丁目」などをまとめる設定では、「（その三）」「（うち…）」や、「八丁目南」のように方角の付く区域も町名に統合した</li><li>名称のない区域は出題せず、灰色で表示した</li></ul>
+<h3>加工の内容</h3><ul><li>境界線を表示用に簡略化し、座標を約1m単位に丸めた</li><li>水面調査区を除外した</li><li>同じ市区町村内の同名の区域を1つにまとめた（設定により丁目も統合）</li><li>「○丁目」などをまとめる設定では、「（その三）」「（うち…）」や、「八丁目南」のように方角の付く区域も町名に統合した。北海道の「北一条西」「北二条西」などは「北一〜二十条西」のように1つにまとめた</li><li>名称のない区域は出題せず、灰色で表示した</li></ul>
 <h3>背景地図</h3><p>出典：国土地理院「<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>」。利用には<a href="https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html">国土地理院コンテンツ利用規約</a>が適用されます。</p><ul><li>地形：色別標高図と陰影起伏図を重ねて表示。色別標高図の海域部は、海上保安庁海洋情報部の資料を使用して作成されています。</li><li>写真：全国最新写真（シームレス）。広域表示のデータソースは、Landsat8画像（GSI,TSIC,GEO Grid/AIST）、Landsat8画像（courtesy of the U.S. Geological Survey）、海底地形（GEBCO）です。</li></ul>
 <h3>ご注意</h3><p>統計調査用の境界のため、実際の町丁・字の境界や名称と一致しない場合があります。2020年時点のデータで、その後の変更は反映していません。土地の境界確認などには使えません。</p>
 <p>このツールはSloorが個人で作成した非公式のもので、総務省・統計局・国土地理院などの国の機関が作成・保証したものではありません。</p><button class="go" id="cl">閉じる</button></dialog>
 <script>
 {
 const R=6378137,merc=v=>R*Math.log(Math.tan(Math.PI/4+v*Math.PI/360)),wx=v=>R*(v-D.o[0])*Math.PI/180*D.k,wy=v=>-(merc(v)-D.my)*D.k;
-const $=i=>document.getElementById(i),cv=$('map'),cx=cv.getContext('2d'),CH=/[^一二三四五六七八九十・、，](?:(?:(?:[一二三四五六七八九十・、，]+|ニ)丁目)+(?:[東西南北]部?|（[^）]*）?)?|（(?:その|うち|[一二三四五六七八九十]+丁目)[^）]*）?)$/;
+const $=i=>document.getElementById(i),cv=$('map'),cx=cv.getContext('2d');
 let I=[],D=null,F=[],land={},mode='setup',V={x:0,y:0,s:1},q=null,W=0,H=0,pick=-1,saved=null,tm=0,seq=0,raf=0,anim=0,focus=-1,snap=null,snapV=null,busy=0,bt=0;
 const css=n=>{const e=document.createElement('i');e.style.color=`var(--${n})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c};
 let K={};const colors=()=>{for(const n of['sea','far','land','line','none','ok','ng','hit'])K[n]=css(n);draw()};
@@ -91,7 +102,7 @@ function shape(p,ox,oy){const b=[1/0,1/0,-1/0,-1/0];let best=-1,c=null,P=null,Q=
  get L(){return Q||=this.thin(12)},
  thin(e){const Q=new Path2D();for(const r of p){let x=0,y=0,a=0,b=0;for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1];const X=wx(x/1e5+ox),Y=wy(y/1e5+oy);if(!i)Q.moveTo(X,Y);else if(Math.abs(X-a)+Math.abs(Y-b)<e&&i<r.length-2)continue;else Q.lineTo(X,Y);a=X;b=Y}Q.closePath()}return Q}}}
 function build(){const g=$('merge').checked;F=[];
- for(const s of D.cs||[{d:D}]){const d=s.d,mn=new Set(d.m.map(f=>f.n));for(const f of g?[...d.f.filter(f=>!CH.test(f.n)&&!mn.has(f.n)),...d.m]:d.f){const o=shape(f.p,...d.o);o.n=f.n;o.cn=s.name||'';F.push(o)}}
+ for(const s of D.cs||[{d:D}]){const d=s.d;for(const f of g?[...d.f.filter(f=>!f.g),...d.m]:d.f){const o=shape(f.p,...d.o);o.n=f.n;o.cn=s.name||'';F.push(o)}}
  // 周囲200m以内に他の区域がない小島だけ、輪の目印の対象にする
  if(!D.pref)F.forEach((f,i)=>f.iso=!F.some((g,j)=>i!==j&&f.b[0]<g.b[2]+200&&f.b[2]>g.b[0]-200&&f.b[1]<g.b[3]+200&&f.b[3]>g.b[1]-200));
  const m=D.main,t=D.mb=[wx(m[0]),wy(m[3]),wx(m[2]),wy(m[1])];
