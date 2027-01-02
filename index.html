@@ -54,7 +54,7 @@ dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:m
 <label class="f" for="city">市区町村</label><select id="city"></select>
 <label class="sw"><span>間違えた地名を再出題<small>正解するまで、あとでもう一度出ます</small></span><input type="checkbox" id="retry" checked></label>
 <label class="sw"><span>「○丁目」「○条」をまとめる<small>曙一丁目 → 曙、北一条西 → 北一〜二十条西</small></span><input type="checkbox" id="merge" checked></label>
-<label class="sw"><span>「字○○」と「○○」をまとめる<small>「大字○○」も含めて、同じ市区町村内で1つの地名にします</small></span><input type="checkbox" id="aza"></label>
+<label class="sw"><span>「字○○」と「○○」をまとめる<small>「大字○○」も含めて、同じ市区町村内で1つの地名にします</small></span><input type="checkbox" id="aza" checked></label>
 <label class="sw" id="hintw" hidden><span>市区町村名をヒントに出す<small>オフでは、県内の同じ地名はどれでも正解です</small></span><input type="checkbox" id="hint" checked></label>
 <div class="row"><button class="go" id="start">クイズを始める</button><button id="browse">地図で覚える</button></div><p class="sub" id="load" role="status" style="margin:8px 0 0"></p></section>
 <section id="ask" class="card" hidden><div class="top"><span id="prog"></span><button id="quit">やめる</button></div><div id="where" hidden></div><div id="name" aria-live="polite"></div><div id="bar"><i></i></div><div id="fb"><div id="msg" role="status"></div><button id="skip">わからない</button><button id="next" class="go" hidden>次へ</button></div></section>
