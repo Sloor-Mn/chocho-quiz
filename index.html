@@ -39,7 +39,7 @@ label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}select{wi
 #base{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--cr,40px) + 12px);display:flex;background:var(--bg);border-radius:10px;padding:3px;box-shadow:0 1px 6px #0003}#base button{background:none;padding:4px 14px;white-space:nowrap}#base [aria-pressed=true]{background:var(--btn);color:var(--btnink)}#credit a{color:inherit}
 #credit{position:fixed;left:0;right:0;bottom:0;background:var(--bg);font-size:13px;line-height:1.3;padding:4px 16px;display:flex;gap:8px;align-items:center;justify-content:space-between;min-height:40px}#credit button{min-height:32px;padding:2px 10px;font-size:13px;flex:none}
 #big{font-size:52px;font-weight:900;line-height:1.05}#miss{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#miss button{font-size:15px;padding:4px 12px}
-dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(600px,calc(100% - 32px));max-height:85%;padding:22px}dialog::backdrop{background:#0008}dialog h2{font-size:24px;margin:0 0 10px}dialog h3{font-size:16px;margin:16px 0 2px}dialog a{color:inherit;overflow-wrap:anywhere}dialog ul{margin:0;padding-left:1.3em}
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(600px,calc(100% - 32px));max-height:85%;padding:22px}dialog::backdrop{background:#0008}dialog h2{font-size:24px;margin:0 0 10px}#simg{display:block;width:100%;height:auto;border-radius:8px;background:var(--soft)}#smsg{margin:8px 0 0;min-height:1.55em}#sdlg .row{margin-top:6px}#sx{flex:1 1 auto;display:grid;place-items:center;min-height:44px;border-radius:8px;padding:8px 16px;background:var(--soft);font-weight:700;text-decoration:none}dialog h3{font-size:16px;margin:16px 0 2px}dialog a{color:inherit;overflow-wrap:anywhere}dialog ul{margin:0;padding-left:1.3em}
 @media(max-width:700px){#setup,#result{left:0;right:0;width:100%;top:auto;bottom:var(--cr,40px);max-height:68%;border-radius:14px 14px 0 0;padding:16px}h1{font-size:24px}#ask{top:8px;width:calc(100% - 16px);padding:8px 12px}#zoom{right:8px}#credit{padding:4px 10px}#base{left:8px;transform:none}.setup #zoom,.result #zoom{display:none}.setup #base,.result #base{top:8px;bottom:auto}#credit{font-size:10px;line-height:1.35;padding:3px 8px;min-height:32px;gap:6px}#credit button{font-size:11px;min-height:28px;padding:2px 8px;position:relative}#credit button::after{content:'';position:absolute;inset:-8px}}
 @media(min-width:701px){.setup #base,.result #base{left:auto;right:96px;transform:none}}
 #setup .row{position:sticky;bottom:0;background:var(--bg);padding:8px 0;margin-top:6px}
@@ -58,10 +58,11 @@ dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:m
 <label class="sw" id="hintw" hidden><span>市区町村名をヒントに出す<small>オフでは、県内の同じ地名はどれでも正解です</small></span><input type="checkbox" id="hint" checked></label>
 <div class="row"><button class="go" id="start">クイズを始める</button><button id="browse">地図で覚える</button></div><p class="sub" id="load" role="status" style="margin:8px 0 0"></p></section>
 <section id="ask" class="card" hidden><div class="top"><span id="prog"></span><button id="quit">やめる</button></div><div id="where" hidden></div><div id="name" aria-live="polite"></div><div id="bar"><i></i></div><div id="fb"><div id="msg" role="status"></div><button id="skip">わからない</button><button id="next" class="go" hidden>次へ</button></div></section>
-<section id="result" class="card" hidden><p class="sub" id="rt"></p><div id="big"></div><p id="rs"></p><div id="mw"><b>間違えた地名</b><div id="miss"></div></div><div class="row"><button class="go" id="again2">間違えた地名だけ</button><button id="again">もう一度</button><button id="back">設定へ</button></div></section>
+<section id="result" class="card" hidden><p class="sub" id="rt"></p><div id="big"></div><p id="rs"></p><div id="mw"><b>間違えた地名</b><div id="miss"></div></div><div class="row"><button class="go" id="share">結果を共有</button></div><div class="row" style="margin-top:0"><button id="again2">間違えた地名だけ</button><button id="again">もう一度</button><button id="back">設定へ</button></div></section>
 <div id="base" role="group" aria-label="背景" hidden><button data-b="none" aria-pressed="true">白地図</button><button data-b="relief" aria-pressed="false">地形</button><button data-b="photo" aria-pressed="false">写真</button></div>
 <div id="zoom"><button class="z" id="zi" aria-label="拡大">＋</button><button class="z" id="zo" aria-label="縮小">−</button><button id="fit">中心</button><button id="all" hidden>離島も</button></div>
 <div id="credit"><span>「令和2年国勢調査 町丁・字等境界データ」（総務省統計局）を加工して作成<span id="bc"></span>｜制作：Sloor</span><button id="src">出典・権利</button></div>
+<dialog id="sdlg" aria-labelledby="sh"><h2 id="sh">結果を共有</h2><img id="simg" alt="" width="1200" height="630"><p class="sub" id="smsg" role="status"></p><div class="row"><button class="go" id="sgo">画像を共有</button><button id="ssave">画像を保存</button><a id="sx" target="_blank" rel="noopener">Xで投稿</a><button id="scopy">文章をコピー</button><button id="scl">閉じる</button></div></dialog>
 <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">出典・権利</h2>
 <h3>制作</h3><p>Sloor</p><h3>境界データと地名</h3><p>出典：政府統計の総合窓口（e-Stat）（<a href="https://www.e-stat.go.jp/">https://www.e-stat.go.jp/</a>）<br>「令和2年国勢調査 町丁・字等境界データ」（総務省統計局）を加工して作成。</p>
 <p>e-Statの<a href="https://www.e-stat.go.jp/terms-of-use">利用規約</a>と<a href="https://www.e-stat.go.jp/gis-terms">統計地理情報システム機能利用規約</a>に基づいて利用しています。</p>
@@ -190,7 +191,7 @@ function answer(i){const c=q.cur,ok=i===c||i>=0&&any()&&F[i].n===F[c].n,re=$('re
   $('msg').textContent=i<0?'黄色が正解の場所です':`そこは「${nm(i)}」。${D1?`正解は黄色（約${D1<10?D1.toFixed(1):Math.round(D1)}km先）`:'黄色が正解です'}`;$('next').hidden=false;$('next').focus({preventScroll:true});
   const f=F[c],[x,y]=mid(f),p=pad();if(x<p[0]||x>p[2]||y<p[1]||y>p[3]||Math.max(f.b[2]-f.b[0],f.b[3]-f.b[1])*V.s<14||D.pref){saved=D.pref?null:{...V};near(f)}}
  hud();draw()}
-function end(){const ok=Object.values(q.first).filter(v=>v==='ok').length,ms=Object.keys(q.first).filter(i=>q.first[i]==='ng'),s=Math.round((Date.now()-q.t)/1000);q.cur=-1;q.phase='ask';
+function end(){const ok=Object.values(q.first).filter(v=>v==='ok').length,ms=Object.keys(q.first).filter(i=>q.first[i]==='ng'),s=Math.round((Date.now()-q.t)/1000);q.cur=-1;q.phase='ask';q.res={title:title()+(q.re?'（復習）':''),ok,pct:Math.round(ok/q.total*100),time:`${s/60|0}分${s%60}秒`,note:any()?'・ヒントなし':''};
  $('rt').textContent=title()+'の結果';$('big').textContent=`${Math.round(ok/q.total*100)}%`;$('rs').textContent=`${q.total}問中${ok}問を1回で正解（${s/60|0}分${s%60}秒）`;$('mw').hidden=$('again2').hidden=!ms.length;$('miss').replaceChildren(...ms.map(i=>{const b=document.createElement('button');b.textContent=nm(i);b.onclick=()=>{focus=+i;near(F[i])};return b}));show('result');fit(D.mb,1)}
 function home(){clearTimeout(tm);saved=null;q=null;focus=pick=-1;show('setup');tell();fit(D.mb,1)}
 function cities(sel){const p=I.find(x=>x.code===$('pref').value)||I[0],g=$('merge').checked;const k=$('aza').checked?(g?7:6):g?3:2,al=new Option(`${p.name}全体（${p.cities.reduce((a,c)=>a+c[k],0)}）`,'all');al.dataset.n=p.name+'全体';$('city').replaceChildren(al,...p.cities.map(c=>{const o=new Option(`${c[1]}（${c[k]}）`,c[0]);o.dataset.n=c[1];return o}));$('city').value=sel==='all'||p.cities.some(c=>c[0]===sel)?sel:p.cities[0][0]}
@@ -204,10 +205,37 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.ct
 $('zi').onclick=()=>zoom(1.6);$('zo').onclick=()=>zoom(1/1.6);$('fit').onclick=()=>D&&fit(D.mb,1);$('all').onclick=()=>fit(D.ab,1);
 $('pref').onchange=()=>{cities($('city').value==='all'?'all':'');store.set();loadCity()};$('city').onchange=()=>{store.set();loadCity()};$('count').onchange=$('retry').onchange=$('hint').onchange=store.set;
 $('merge').onchange=$('aza').onchange=()=>{cities($('city').value);store.set();if(D){build();tell();draw()}};
-$('start').onclick=()=>start();$('next').onclick=ask;$('skip').onclick=()=>answer(-1);$('quit').onclick=home;$('back').onclick=home;$('again').onclick=()=>start();$('again2').onclick=()=>start(mix(Object.keys(q.first).filter(i=>q.first[i]==='ng').map(Number)));
+$('start').onclick=()=>start();$('next').onclick=ask;$('skip').onclick=()=>answer(-1);$('quit').onclick=home;$('back').onclick=home;$('again').onclick=()=>start();$('again2').onclick=()=>{start(mix(Object.keys(q.first).filter(i=>q.first[i]==='ng').map(Number)));q.re=1};
 $('browse').onclick=()=>{focus=-1;where(-1);show('browse');$('prog').textContent=title();$('name').textContent='地図をタップ';$('msg').textContent=D.pref?'タップで拡大すると、地名が出ます':'拡大すると地名が増えます';$('skip').hidden=$('next').hidden=$('bar').hidden=true;fit(D.mb)};
 const setBase=b=>{base=BASE[b]?b:'none';for(const e of $('base').children)e.setAttribute('aria-pressed',e.dataset.b===base);draw()};$('base').onclick=e=>{const b=e.target.dataset.b;if(b){setBase(b);store.set()}};
 const co=new ResizeObserver(()=>document.documentElement.style.setProperty('--cr',$('credit').offsetHeight+'px'));co.observe($('credit'));
+// 結果の共有。背景の地理院タイルを含むと画像として書き出せないため、白地図で描く
+const SITE='https://sloor-mn.github.io/chocho-quiz/';let shot=null;
+const stext=()=>`町丁・字マップクイズ【${q.res.title}】\n${q.total}問中${q.res.ok}問を1回で正解（${q.res.pct}%・${q.res.time}）\n#町丁字マップクイズ`;
+async function card(){const r=q.res,c=document.createElement('canvas'),g=c.getContext('2d'),f=(w,s)=>`${w} ${s}px "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif`;c.width=1200;c.height=630;
+ const sub=[`${q.total}問中${r.ok}問を1回で正解`,`時間 ${r.time}${r.note}`],all='町丁・字マップクイズ'+r.title+sub.join('')+'%0123456789間違えた地名令和2年国勢調査等境界データ（総務省統計局）を加工して作成制作：Sloor';
+ try{await Promise.race([Promise.all([700,900].map(w=>document.fonts.load(f(w,40),all))),new Promise(o=>setTimeout(o,3000))])}catch{}
+ const C={sea:'#1690a0',far:'#69bcc6',land:'#fff',line:'#3c7f8a',ok:'#0e4f8a',ng:'#ef6a4c'};g.fillStyle=C.sea;g.fillRect(0,0,1200,630);
+ // 出題した区域が入る範囲に合わせる(最初の表示範囲より狭くはしない)
+ const b=[...D.mb];for(const i in q.first)for(const[j,m]of[[0,Math.min],[1,Math.min],[2,Math.max],[3,Math.max]])b[j]=m(b[j],F[i].c[j]);
+ const s=Math.min(650/(b[2]-b[0]),550/(b[3]-b[1])),x=835-(b[0]+b[2])/2*s,y=315-(b[1]+b[3])/2*s;
+ g.save();g.setTransform(s,0,0,s,x,y);g.lineJoin='round';g.lineWidth=1.2/s;g.strokeStyle=C.line;g.fillStyle=C.far;g.fill(D.bg,'evenodd');g.fillStyle=C.land;
+ if(D.pref){const l=s<.004?D.landC:D.land;g.fill(l,'evenodd');g.stroke(l)}else{g.fill(D.bl,'evenodd');for(const o of F){g.fill(o.P,'evenodd');g.stroke(o.P)}}
+ for(const i in q.first){g.fillStyle=C[q.first[i]];g.fill(F[i].P,'evenodd');g.stroke(F[i].P)}g.restore();
+ for(const i in q.first){const o=F[i].c;if(Math.max(o[2]-o[0],o[3]-o[1])*s<12){g.beginPath();g.arc((o[0]+o[2])/2*s+x,(o[1]+o[3])/2*s+y,7,0,7);g.fillStyle=C[q.first[i]];g.fill();g.lineWidth=2;g.strokeStyle='#0b2b33';g.stroke()}}
+ g.fillStyle='#0b2b33';g.fillRect(0,0,480,630);g.textBaseline='alphabetic';
+ const t=(v,w,z,Y,col,max=392)=>{g.font=f(w,z);while(z>14&&g.measureText(v).width>max)g.font=f(w,--z);g.fillStyle=col;g.fillText(v,44,Y)};
+ t('町丁・字マップクイズ',900,30,78,'#fff');t(r.title,900,50,172,'#fff');t(r.pct+'%',900,150,330,'#ffd02e');t(sub[0],700,28,388,'#fff');t(sub[1],700,24,428,'#b9d3d8');
+ [[C.ok,'1回で正解',44],[C.ng,'間違えた地名',214]].forEach(([k,v,X])=>{g.fillStyle=k;g.fillRect(X,468,22,22);g.lineWidth=2;g.strokeStyle='#fff';g.strokeRect(X,468,22,22);g.font=f(700,20);g.fillStyle='#fff';g.fillText(v,X+32,487)});
+ t('令和2年国勢調査 町丁・字等境界データ（総務省統計局）',700,15,552,'#b9d3d8');t('を加工して作成｜制作：Sloor',700,15,574,'#b9d3d8');t('sloor-mn.github.io/chocho-quiz',700,18,602,'#fff');
+ return new Promise((o,n)=>c.toBlob(v=>v?o(v):n(Error('toBlob')),'image/png'))}
+$('share').onclick=async()=>{const cur=q,d=$('sdlg');if(shot)URL.revokeObjectURL(shot.url);shot=null;$('simg').removeAttribute('src');$('simg').alt='';$('smsg').textContent='画像を作っています…';$('sgo').hidden=$('ssave').hidden=true;
+ $('sx').href='https://x.com/intent/tweet?text='+encodeURIComponent(stext()+'\n')+'&url='+encodeURIComponent(SITE);d.showModal();
+ try{const b=await card();if(q!==cur||!d.open)return;const file=new File([b],'chocho-quiz-result.png',{type:'image/png'});shot={file,url:URL.createObjectURL(b)};$('simg').src=shot.url;$('simg').alt=stext();let can=false;try{can=!!navigator.canShare?.({files:[file]})}catch{}$('sgo').hidden=!can;$('ssave').hidden=false;$('smsg').textContent=can?'':'画像は「画像を保存」してから投稿に添付してください'}catch{$('smsg').textContent='画像を作れませんでした。文章だけ共有できます'}};
+$('sgo').onclick=async()=>{try{await navigator.share({files:[shot.file],text:stext()+'\n'+SITE})}catch(e){if(e.name!=='AbortError')$('smsg').textContent='共有できませんでした。「画像を保存」を試してください'}};
+$('ssave').onclick=()=>{const a=document.createElement('a');a.href=shot.url;a.download=shot.file.name;document.body.append(a);a.click();a.remove()};
+$('scopy').onclick=async()=>{try{await navigator.clipboard.writeText(stext()+'\n'+SITE);$('smsg').textContent='文章をコピーしました'}catch{$('smsg').textContent='コピーできませんでした'}};
+$('scl').onclick=()=>$('sdlg').close();
 $('src').onclick=()=>$('dlg').showModal();$('cl').onclick=()=>$('dlg').close();
 const size=()=>{const w=W,h=H,r=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;if(D&&(w!==W||h!==H)){V.x+=(W-w)/2;V.y+=(H-h)/2;if(mode==='setup')V=view(D.mb)}draw()};
 addEventListener('resize',size);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',colors);const mo=new MutationObserver(colors);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
