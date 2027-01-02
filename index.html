@@ -42,6 +42,7 @@ label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}select{wi
 dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(600px,calc(100% - 32px));max-height:85%;padding:22px}dialog::backdrop{background:#0008}dialog h2{font-size:24px;margin:0 0 10px}dialog h3{font-size:16px;margin:16px 0 2px}dialog a{color:inherit;overflow-wrap:anywhere}dialog ul{margin:0;padding-left:1.3em}
 @media(max-width:700px){#setup,#result{left:0;right:0;width:100%;top:auto;bottom:var(--cr,40px);max-height:68%;border-radius:14px 14px 0 0;padding:16px}h1{font-size:24px}#ask{top:8px;width:calc(100% - 16px);padding:8px 12px}#zoom{right:8px}#credit{padding:4px 10px}#base{left:8px;transform:none}.setup #zoom,.result #zoom{display:none}.setup #base,.result #base{top:8px;bottom:auto}#credit{font-size:10px;line-height:1.35;padding:3px 8px;min-height:32px;gap:6px}#credit button{font-size:11px;min-height:28px;padding:2px 8px;position:relative}#credit button::after{content:'';position:absolute;inset:-8px}}
 @media(min-width:701px){.setup #base,.result #base{left:auto;right:96px;transform:none}}
+#setup .row{position:sticky;bottom:0;background:var(--bg);padding:8px 0;margin-top:6px}
 /* 横持ち: 上のバーを2行に、出典を小さく */
 @media(max-height:600px) and (orientation:landscape){#ask{top:6px;width:min(680px,calc(100% - 24px));padding:6px 10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:0 10px;align-items:center}#ask .top,#fb{display:contents}
 #where{grid-area:1/1;margin:0;font-size:14px}#name{grid-area:1/2;font-size:22px}#where[hidden]+#name{grid-column:1/3}#prog{grid-area:2/1;font-size:12px}#msg{grid-area:2/2;font-size:13px;line-height:1.25}#skip,#next{grid-area:1/3/3/4}#ask #quit{grid-area:1/4/3/5;min-height:44px}#bar{grid-area:3/1/4/5;margin-top:4px;height:4px}
@@ -53,6 +54,7 @@ dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:m
 <label class="f" for="city">市区町村</label><select id="city"></select>
 <label class="sw"><span>間違えた地名を再出題<small>正解するまで、あとでもう一度出ます</small></span><input type="checkbox" id="retry" checked></label>
 <label class="sw"><span>「○丁目」「○条」をまとめる<small>曙一丁目 → 曙、北一条西 → 北一〜二十条西</small></span><input type="checkbox" id="merge" checked></label>
+<label class="sw"><span>「字○○」と「○○」をまとめる<small>「大字○○」も含めて、同じ市区町村内で1つの地名にします</small></span><input type="checkbox" id="aza"></label>
 <label class="sw" id="hintw" hidden><span>市区町村名をヒントに出す<small>オフでは、県内の同じ地名はどれでも正解です</small></span><input type="checkbox" id="hint" checked></label>
 <div class="row"><button class="go" id="start">クイズを始める</button><button id="browse">地図で覚える</button></div><p class="sub" id="load" role="status" style="margin:8px 0 0"></p></section>
 <section id="ask" class="card" hidden><div class="top"><span id="prog"></span><button id="quit">やめる</button></div><div id="where" hidden></div><div id="name" aria-live="polite"></div><div id="bar"><i></i></div><div id="fb"><div id="msg" role="status"></div><button id="skip">わからない</button><button id="next" class="go" hidden>次へ</button></div></section>
@@ -63,7 +65,7 @@ dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:m
 <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">出典・権利</h2>
 <h3>制作</h3><p>Sloor</p><h3>境界データと地名</h3><p>出典：政府統計の総合窓口（e-Stat）（<a href="https://www.e-stat.go.jp/">https://www.e-stat.go.jp/</a>）<br>「令和2年国勢調査 町丁・字等境界データ」（総務省統計局）を加工して作成。</p>
 <p>e-Statの<a href="https://www.e-stat.go.jp/terms-of-use">利用規約</a>と<a href="https://www.e-stat.go.jp/gis-terms">統計地理情報システム機能利用規約</a>に基づいて利用しています。</p>
-<h3>加工の内容</h3><ul><li>境界線を表示用に簡略化し、座標を約1m単位に丸めた</li><li>水面調査区を除外した</li><li>同じ市区町村内の同名の区域を1つにまとめた（設定により丁目も統合）</li><li>「○丁目」などをまとめる設定では、「（その三）」「（うち…）」や、「八丁目南」のように方角の付く区域も町名に統合した。北海道の「北一条西」「北二条西」などは「北一〜二十条西」のように1つにまとめた</li><li>名称のない区域は出題せず、灰色で表示した</li></ul>
+<h3>加工の内容</h3><ul><li>境界線を表示用に簡略化し、座標を約1m単位に丸めた</li><li>水面調査区を除外した</li><li>同じ市区町村内の同名の区域を1つにまとめた（設定により丁目も統合）</li><li>「○丁目」などをまとめる設定では、「（その三）」「（うち…）」や、「八丁目南」のように方角の付く区域も町名に統合した。北海道の「北一条西」「北二条西」などは「北一〜二十条西」のように1つにまとめた</li><li>「字○○」と「○○」をまとめる設定では、同じ市区町村内の「○○」「字○○」「大字○○」を1つの区域に統合した</li><li>名称のない区域は出題せず、灰色で表示した</li></ul>
 <h3>背景地図</h3><p>出典：国土地理院「<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>」。利用には<a href="https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html">国土地理院コンテンツ利用規約</a>が適用されます。</p><ul><li>地形：色別標高図と陰影起伏図を重ねて表示。色別標高図の海域部は、海上保安庁海洋情報部の資料を使用して作成されています。</li><li>写真：全国最新写真（シームレス）。広域表示のデータソースは、Landsat8画像（GSI,TSIC,GEO Grid/AIST）、Landsat8画像（courtesy of the U.S. Geological Survey）、海底地形（GEBCO）です。</li></ul>
 <h3>ご注意</h3><p>統計調査用の境界のため、実際の町丁・字の境界や名称と一致しない場合があります。2020年時点のデータで、その後の変更は反映していません。土地の境界確認などには使えません。</p>
 <p>このツールはSloorが個人で作成した非公式のもので、総務省・統計局・国土地理院などの国の機関が作成・保証したものではありません。</p><button class="go" id="cl">閉じる</button></dialog>
@@ -74,7 +76,7 @@ const $=i=>document.getElementById(i),cv=$('map'),cx=cv.getContext('2d');
 let I=[],D=null,F=[],land={},mode='setup',V={x:0,y:0,s:1},q=null,W=0,H=0,pick=-1,saved=null,tm=0,seq=0,raf=0,anim=0,focus=-1,snap=null,snapV=null,busy=0,bt=0;
 const css=n=>{const e=document.createElement('i');e.style.color=`var(--${n})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c};
 let K={};const colors=()=>{for(const n of['sea','far','land','line','none','ok','ng','hit'])K[n]=css(n);draw()};
-const store={get(){try{return JSON.parse(localStorage.getItem('chocho-quiz'))||{}}catch{return{}}},set(){try{localStorage.setItem('chocho-quiz',JSON.stringify({pref:$('pref').value,city:$('city').value,count:$('count').value,base,hint:$('hint').checked,retry:$('retry').checked,merge:$('merge').checked}))}catch{}}};
+const store={get(){try{return JSON.parse(localStorage.getItem('chocho-quiz'))||{}}catch{return{}}},set(){try{localStorage.setItem('chocho-quiz',JSON.stringify({pref:$('pref').value,city:$('city').value,count:$('count').value,base,hint:$('hint').checked,retry:$('retry').checked,aza:$('aza').checked,merge:$('merge').checked}))}catch{}}};
 const get=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw Error(r.status);return r.json()};
 // 県ごとの .bin から、必要な市区町村の部分だけを読む(gzip)
 const whole={};
@@ -101,8 +103,15 @@ function shape(p,ox,oy){const b=[1/0,1/0,-1/0,-1/0];let best=-1,c=null,P=null,Q=
  // 広めの表示用。1px未満になる細かい点を省く
  get L(){return Q||=this.thin(12)},
  thin(e){const Q=new Path2D();for(const r of p){let x=0,y=0,a=0,b=0;for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1];const X=wx(x/1e5+ox),Y=wy(y/1e5+oy);if(!i)Q.moveTo(X,Y);else if(Math.abs(X-a)+Math.abs(Y-b)<e&&i<r.length-2)continue;else Q.lineTo(X,Y);a=X;b=Y}Q.closePath()}return Q}}}
+// 「字○○」「大字○○」「○○」を1つの区域にする。元の境界は頂点を共有しているので、向きが逆の同じ辺を消すと内側の線がなくなる
+function joinAza(l){const g=new Map();for(const f of l){const n=f.n.replace(/^(?:大字|字)(?=.)/,'');g.has(n)?g.get(n).push(f):g.set(n,[f])}
+ return[...g].map(([n,v])=>v.length>1?{n,p:union(v.flatMap(f=>f.p))}:v[0])}
+function union(rings){const E=new Map();for(const r of rings){const P=[];let x=0,y=0;for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1];P.push(x+','+y)}
+  P.forEach((a,i)=>{const b=P[(i+1)%P.length];if(a===b)return;const k=b+'|'+a;E.get(k)?E.set(k,E.get(k)-1):E.set(a+'|'+b,(E.get(a+'|'+b)||0)+1)})}
+ const N=new Map();for(const[k,c]of E)for(let i=0;i<c;i++){const[a,b]=k.split('|');N.has(a)?N.get(a).push(b):N.set(a,[b])}
+ const out=[];for(const s of N.keys())while(N.get(s).length){const r=[];let a=s,x=0,y=0;do{const[u,v]=a.split(',').map(Number);r.push(u-x,v-y);x=u;y=v;const t=N.get(a);if(!t?.length)break;a=t.pop()}while(a!==s);if(r.length>=6)out.push(r)}return out}
 function build(){const g=$('merge').checked;F=[];
- for(const s of D.cs||[{d:D}]){const d=s.d;for(const f of g?[...d.f.filter(f=>!f.g),...d.m]:d.f){const o=shape(f.p,...d.o);o.n=f.n;o.cn=s.name||'';F.push(o)}}
+ for(const s of D.cs||[{d:D}]){const d=s.d,l=g?[...d.f.filter(f=>!f.g),...d.m]:d.f;for(const f of $('aza').checked?joinAza(l):l){const o=shape(f.p,...d.o);o.n=f.n;o.cn=s.name||'';F.push(o)}}
  // 周囲200m以内に他の区域がない小島だけ、輪の目印の対象にする
  if(!D.pref)F.forEach((f,i)=>f.iso=!F.some((g,j)=>i!==j&&f.b[0]<g.b[2]+200&&f.b[2]>g.b[0]-200&&f.b[1]<g.b[3]+200&&f.b[3]>g.b[1]-200));
  const m=D.main,t=D.mb=[wx(m[0]),wy(m[3]),wx(m[2]),wy(m[1])];
@@ -184,7 +193,7 @@ function answer(i){const c=q.cur,ok=i===c||i>=0&&any()&&F[i].n===F[c].n,re=$('re
 function end(){const ok=Object.values(q.first).filter(v=>v==='ok').length,ms=Object.keys(q.first).filter(i=>q.first[i]==='ng'),s=Math.round((Date.now()-q.t)/1000);q.cur=-1;q.phase='ask';
  $('rt').textContent=title()+'の結果';$('big').textContent=`${Math.round(ok/q.total*100)}%`;$('rs').textContent=`${q.total}問中${ok}問を1回で正解（${s/60|0}分${s%60}秒）`;$('mw').hidden=$('again2').hidden=!ms.length;$('miss').replaceChildren(...ms.map(i=>{const b=document.createElement('button');b.textContent=nm(i);b.onclick=()=>{focus=+i;near(F[i])};return b}));show('result');fit(D.mb,1)}
 function home(){clearTimeout(tm);saved=null;q=null;focus=pick=-1;show('setup');tell();fit(D.mb,1)}
-function cities(sel){const p=I.find(x=>x.code===$('pref').value)||I[0],g=$('merge').checked;const k=g?3:2,al=new Option(`${p.name}全体（${p.cities.reduce((a,c)=>a+c[k],0)}）`,'all');al.dataset.n=p.name+'全体';$('city').replaceChildren(al,...p.cities.map(c=>{const o=new Option(`${c[1]}（${c[g?3:2]}）`,c[0]);o.dataset.n=c[1];return o}));$('city').value=sel==='all'||p.cities.some(c=>c[0]===sel)?sel:p.cities[0][0]}
+function cities(sel){const p=I.find(x=>x.code===$('pref').value)||I[0],g=$('merge').checked;const k=$('aza').checked?(g?7:6):g?3:2,al=new Option(`${p.name}全体（${p.cities.reduce((a,c)=>a+c[k],0)}）`,'all');al.dataset.n=p.name+'全体';$('city').replaceChildren(al,...p.cities.map(c=>{const o=new Option(`${c[1]}（${c[k]}）`,c[0]);o.dataset.n=c[1];return o}));$('city').value=sel==='all'||p.cities.some(c=>c[0]===sel)?sel:p.cities[0][0]}
 const zoom=(k,x=W/2,y=H/2)=>{cancelAnimationFrame(anim);const s=Math.min(5,Math.max(5e-5,V.s*k));k=s/V.s;V={s,x:x-(x-V.x)*k,y:y-(y-V.y)*k};wait();draw()};
 const P=new Map();let moved=0,multi=false;
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1){moved=0;multi=false}else multi=true};
@@ -194,7 +203,7 @@ cv.onpointerup=e=>{P.delete(e.pointerId);if(D&&!multi&&moved<=8)tap(e.clientX,e.
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX,e.clientY)},{passive:false});
 $('zi').onclick=()=>zoom(1.6);$('zo').onclick=()=>zoom(1/1.6);$('fit').onclick=()=>D&&fit(D.mb,1);$('all').onclick=()=>fit(D.ab,1);
 $('pref').onchange=()=>{cities($('city').value==='all'?'all':'');store.set();loadCity()};$('city').onchange=()=>{store.set();loadCity()};$('count').onchange=$('retry').onchange=$('hint').onchange=store.set;
-$('merge').onchange=()=>{cities($('city').value);store.set();if(D){build();tell();draw()}};
+$('merge').onchange=$('aza').onchange=()=>{cities($('city').value);store.set();if(D){build();tell();draw()}};
 $('start').onclick=()=>start();$('next').onclick=ask;$('skip').onclick=()=>answer(-1);$('quit').onclick=home;$('back').onclick=home;$('again').onclick=()=>start();$('again2').onclick=()=>start(mix(Object.keys(q.first).filter(i=>q.first[i]==='ng').map(Number)));
 $('browse').onclick=()=>{focus=-1;where(-1);show('browse');$('prog').textContent=title();$('name').textContent='地図をタップ';$('msg').textContent=D.pref?'タップで拡大すると、地名が出ます':'拡大すると地名が増えます';$('skip').hidden=$('next').hidden=$('bar').hidden=true;fit(D.mb)};
 const setBase=b=>{base=BASE[b]?b:'none';for(const e of $('base').children)e.setAttribute('aria-pressed',e.dataset.b===base);draw()};$('base').onclick=e=>{const b=e.target.dataset.b;if(b){setBase(b);store.set()}};
@@ -204,7 +213,7 @@ const size=()=>{const w=W,h=H,r=devicePixelRatio||1;W=innerWidth;H=innerHeight;c
 addEventListener('resize',size);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',colors);const mo=new MutationObserver(colors);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 window.claude?.hot?.snapshot(()=>({mode,q}));
 async function boot(h){size();colors();try{I=await get('index.json')}catch{$('load').textContent='データを読み込めませんでした。再読み込みしてください。';return}
- const s=store.get();$('pref').replaceChildren(...I.map(p=>new Option(p.name,p.code)));if(I.some(p=>p.code===s.pref))$('pref').value=s.pref;if(s.count)$('count').value=s.count;if('hint'in s)$('hint').checked=s.hint;if('retry'in s)$('retry').checked=s.retry;if('merge'in s)$('merge').checked=s.merge;
+ const s=store.get();$('pref').replaceChildren(...I.map(p=>new Option(p.name,p.code)));if(I.some(p=>p.code===s.pref))$('pref').value=s.pref;if(s.count)$('count').value=s.count;if('aza'in s)$('aza').checked=s.aza;if('hint'in s)$('hint').checked=s.hint;if('retry'in s)$('retry').checked=s.retry;if('merge'in s)$('merge').checked=s.merge;
  {const t=new Image();t.onload=()=>{$('base').hidden=false;setBase(s.base||'relief')};t.src=G+'hillshademap/5/27/12.png'}
  cities(s.city);await loadCity();document.fonts?.ready.then(draw);
  if(D&&h?.q&&h.mode==='quiz'&&h.q.cur<F.length&&h.q.cur>=0){q=h.q;show('quiz');if(!q.done[q.cur]&&!q.queue.includes(q.cur))q.queue.unshift(q.cur);ask();fit(D.mb)}}
