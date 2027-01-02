@@ -20,3 +20,4 @@
 - `40.bin` など：都道府県ごとの境界データ（番号は都道府県コード）
 - `og.png`：SNSで共有されたときの画像
 - `favicon.svg`、`favicon.ico`、`apple-touch-icon.png`：サイトのアイコン
+- `tools/`：境界データの変換プログラムと使い方
